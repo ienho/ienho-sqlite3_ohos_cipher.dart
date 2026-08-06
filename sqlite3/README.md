@@ -121,6 +121,8 @@ Support for this can be disabled with `-Dsqlite3.dartbigints=false`.
 This library provides prebuilt versions of SQLite for the following platforms:
 
 - __Android__: `armv7a`, `aarch64`, `x86`, `x64`.
+- __HarmonyOS__: `armv7a`, `aarch64`, `x64` (SQLCipher builds from
+  `cipher_builds` or `.cipher_builds` in the repository root).
 - __iOS__: `arm64` (devices), `arm64` (simulator), `x64` (simulator).
 - __macOS__: `arm64`, `x64`.
 - __Linux__: `armv7`, `aarch64`, `x64`, `x86`, `riscv64gc`.

@@ -11,6 +11,7 @@ environment:
 # This package supports all platforms listed below.
 platforms:
   android:
+  ohos:
   ios:
   linux:
   macos:

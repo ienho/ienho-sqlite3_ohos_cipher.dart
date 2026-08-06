@@ -63,6 +63,12 @@ hooks:
       source: sqlite3mc # for SQLite3MultipleCiphers, default is sqlite3. sqlcipher is also available.
 ```
 
+On HarmonyOS, selecting `source: sqlcipher` uses the matching bundled binary
+from `cipher_builds` (or `.cipher_builds`) in the repository root. Expected
+filenames are `libsqlcipher.armeabi-v7a.so`,
+`libsqlcipher.arm64-v8a.so`, and `libsqlcipher.x86_64.so`. The hook publishes
+the selected file to the application bundle as `libsqlcipher.so`.
+
 > [!IMPORTANT]
 > While SQLite3 is released into the [public domain](https://sqlite.org/copyright.html), SQLite3 Multiple Ciphers
 > and SQLCipher have their own licenses. Additionally, the SQLCipher build links OpenSSL on Windows, Linux

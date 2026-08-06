@@ -1,6 +1,10 @@
 include: package:lints/recommended.yaml
 
 analyzer:
+  errors:
+    # HarmonyOS Flutter recognizes this platform key. The upstream analyzer
+    # does not know it yet.
+    unknown_platform: ignore
   language:
     strict-casts: true
     strict-raw-types: true

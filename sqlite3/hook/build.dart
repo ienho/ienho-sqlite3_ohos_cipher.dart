@@ -16,6 +16,16 @@ void main(List<String> args) async {
 
     final sqlite = SqliteBinary.forBuild(input);
     switch (sqlite) {
+      case OhosSqlcipher():
+        final library = await sqlite.copyIntoOutputDirectory(input, output);
+        output.assets.code.add(
+          CodeAsset(
+            package: package,
+            name: name,
+            linkMode: DynamicLoadingBundled(),
+            file: library.uri,
+          ),
+        );
       case PrecompiledBinary():
         final library = sqlite.resolveLibrary(input.config.code);
         library.checkSupported();

@@ -33,6 +33,9 @@ sealed class SqliteBinary {
       case 'sqlite3mc':
         return fromGitHub(LibraryType.sqlite3mc);
       case 'sqlcipher':
+        if (input.config.buildCodeAssets && OhosSqlcipher.isOhosBuild(input)) {
+          return const OhosSqlcipher();
+        }
         return fromGitHub(LibraryType.sqlcipher);
       case 'test-sqlite3':
         return PrecompiledForTesting(LibraryType.sqlite3);
@@ -77,6 +80,75 @@ sealed class SqliteBinary {
               'executable',
         );
     }
+  }
+}
+
+/// A SQLCipher binary bundled with this repository for HarmonyOS builds.
+///
+/// HarmonyOS Flutter currently reports OHOS directly with patched versions of
+/// package:code_assets. Some releases use Linux in the hook protocol as a
+/// compatibility shim because the hosted package does not know OHOS yet. That
+/// shim deliberately omits the Linux C compiler, which lets us distinguish it
+/// from a real Linux build without changing the latter's behavior.
+final class OhosSqlcipher implements SqliteBinary {
+  const OhosSqlcipher();
+
+  static bool isOhosBuild(BuildInput input) {
+    final code = input.config.code;
+    return code.targetOS.name == 'ohos' ||
+        (code.targetOS == OS.linux && code.cCompiler == null);
+  }
+
+  String sourceFilename(Architecture architecture) {
+    final abi = switch (architecture) {
+      Architecture.arm => 'armeabi-v7a',
+      Architecture.arm64 => 'arm64-v8a',
+      Architecture.x64 => 'x86_64',
+      _ => throw UnsupportedError(
+        'SQLCipher is not available for HarmonyOS architecture '
+        '${architecture.name}. Supported architectures are arm, arm64 and x64.',
+      ),
+    };
+    return 'libsqlcipher.$abi.so';
+  }
+
+  Future<File> copyIntoOutputDirectory(
+    BuildInput input,
+    BuildOutputBuilder output,
+  ) async {
+    final filename = sourceFilename(input.config.code.targetArchitecture);
+    final directories = [
+      input.packageRoot.resolve('../cipher_builds/'),
+      input.packageRoot.resolve('../.cipher_builds/'),
+      input.packageRoot.resolve('cipher_builds/'),
+      input.packageRoot.resolve('.cipher_builds/'),
+    ];
+    File? source;
+    for (final directory in directories) {
+      final candidate = File.fromUri(directory.resolve(filename));
+      if (candidate.existsSync()) {
+        source = candidate;
+        break;
+      }
+    }
+
+    if (source == null) {
+      throw StateError(
+        'Could not find the HarmonyOS SQLCipher binary $filename. '
+        'Searched ${directories.map((uri) => uri.toFilePath()).join(', ')}.',
+      );
+    }
+
+    output.dependencies.add(source.uri);
+    final directory = Directory.fromUri(
+      input.outputDirectoryShared.resolve(
+        'ohos-sqlcipher-${input.config.code.targetArchitecture.name}/',
+      ),
+    );
+    await directory.create(recursive: true);
+
+    final destination = File(p.join(directory.path, 'libsqlcipher.so'));
+    return source.copy(destination.path);
   }
 }
 

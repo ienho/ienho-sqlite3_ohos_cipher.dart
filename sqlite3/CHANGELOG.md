@@ -1,3 +1,9 @@
+## 3.5.1-ohos
+
+- Add HarmonyOS platform support. SQLCipher builds use the matching
+  architecture from the repository's `cipher_builds` or `.cipher_builds`
+  directory.
+
 ## 3.5.1
 
 - Upgrade SQLite to 3.53.4 and SQLite3 Multiple Ciphers to 2.5.0.
