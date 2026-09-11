@@ -87,16 +87,18 @@ sealed class SqliteBinary {
 ///
 /// HarmonyOS Flutter currently reports OHOS directly with patched versions of
 /// package:code_assets. Some releases use Linux in the hook protocol as a
-/// compatibility shim because the hosted package does not know OHOS yet. That
-/// shim deliberately omits the Linux C compiler, which lets us distinguish it
-/// from a real Linux build without changing the latter's behavior.
+/// compatibility shim because the hosted package does not know OHOS yet. Older
+/// releases omitted the C compiler, while newer releases provide the
+/// OpenHarmony clang path. Both forms must use the bundled HarmonyOS binary.
 final class OhosSqlcipher implements SqliteBinary {
   const OhosSqlcipher();
 
   static bool isOhosBuild(BuildInput input) {
     final code = input.config.code;
+    final compilerPath = code.cCompiler?.compiler.toFilePath() ?? '';
     return code.targetOS.name == 'ohos' ||
-        (code.targetOS == OS.linux && code.cCompiler == null);
+        (code.targetOS == OS.linux &&
+            (code.cCompiler == null || compilerPath.contains('/openharmony/')));
   }
 
   String sourceFilename(Architecture architecture) {
